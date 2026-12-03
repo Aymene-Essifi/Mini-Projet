@@ -111,7 +111,9 @@ source/                 Schéma PostgreSQL
 prometheus/              Scraping Prometheus
 grafana/                 Dashboards et datasource provisionnés
 catalog/                 Métadonnées et classification des données
-docs/                    Rapport Markdown/PDF, soutenance Markdown/PPTX, RGPD et démonstration
+docs/                    Sources Markdown du rapport, de la soutenance, RGPD et démonstration
+Rapport_Maintenance_BigData.pdf   Rapport PDF aligné sur l'implémentation
+Soutenance_Maintenance_BigData.pptx  Présentation alignée sur l'implémentation
 tests/                   Tests automatisés sans dépendances externes
 ```
 
