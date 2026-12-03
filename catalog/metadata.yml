@@ -1,0 +1,56 @@
+catalog:
+  name: MaintiPredict
+  owners: BANANI Oussama / ESSIFI Aymene
+  description: Catalogue local des actifs de données de maintenance prédictive.
+  classification:
+    public: Documentation sans secret ni donnée client
+    internal: Télémétrie synthétique réservée à l'équipe de projet
+    restricted: Secrets locaux, exclus du dépôt et des tables analytiques
+  assets:
+    - name: source.sensor_events
+      layer: source
+      format: PostgreSQL
+      owner: BANANI Oussama
+      primary_key: id
+      personal_data: false
+      description: Événements synthétiques, capturés par Debezium.
+      columns:
+        id: UUID artificiel de l'événement
+        run_id: Identifiant technique du lot
+        machine_id: Identifiant artificiel de machine
+        event_time: Horodatage UTC
+        temperature_c: Température en degrés Celsius
+        vibration_mm_s: Vibration en mm/s
+        pressure_bar: Pression en bar
+        load_pct: Charge en pourcentage
+        operating_hours: Heures de fonctionnement simulées
+        failure_next_24h: Étiquette synthétique, cible du modèle
+      retention: Durée de la démonstration; politique à définir en production.
+    - name: bronze.sensor_events
+      layer: bronze
+      format: Delta Lake
+      owner: BANANI Oussama
+      personal_data: false
+      lineage: source.sensor_events -> Debezium -> Kafka -> Spark streaming
+      description: CDC brut, topic, partition, offset et horodatage d'ingestion.
+    - name: silver.sensor_events
+      layer: silver
+      format: Delta Lake
+      owner: BANANI Oussama
+      personal_data: false
+      lineage: Bronze -> contrôles Great Expectations -> Silver
+      description: Événements typés, dédupliqués et conformes aux règles.
+    - name: gold.machine_daily_kpis
+      layer: gold
+      format: Delta Lake
+      owner: ESSIFI Aymene
+      personal_data: false
+      lineage: Silver -> Spark SQL -> dashboard
+      description: Agrégats journaliers par machine pour le pilotage.
+    - name: model.failure_risk
+      layer: model
+      format: MLflow
+      owner: ESSIFI Aymene
+      personal_data: false
+      target: failure_next_24h
+      description: Pipeline MLlib, paramètres, métriques et modèle versionné.

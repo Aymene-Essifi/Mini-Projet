@@ -1,0 +1,9 @@
+.git
+.env
+data/*
+!data/.gitkeep
+__pycache__
+*.py[cod]
+.venv
+venv
+.pytest_cache

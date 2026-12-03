@@ -1,0 +1,47 @@
+{
+  "uid": "maintipredict-live",
+  "title": "MaintiPredict — Supervision temps réel",
+  "tags": ["iot", "streaming", "maintenance"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-30m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "title": "Événements CDC traités",
+      "type": "stat",
+      "gridPos": {"h": 5, "w": 8, "x": 0, "y": 0},
+      "targets": [{"expr": "maintipredict_events_processed_total", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "title": "Débit d'ingestion (événements/s)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 8, "y": 0},
+      "targets": [{"expr": "rate(maintipredict_events_processed_total[1m])", "legendFormat": "events/s", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "title": "Retard du dernier événement (secondes)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 5},
+      "targets": [{"expr": "maintipredict_event_lag_seconds", "legendFormat": "retard", "refId": "A"}]
+    },
+    {
+      "id": 4,
+      "title": "Événements invalides",
+      "type": "stat",
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 0},
+      "targets": [{"expr": "maintipredict_invalid_events_total", "refId": "A"}]
+    },
+    {
+      "id": 5,
+      "title": "Risque de défaillance observé",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 13},
+      "targets": [{"expr": "maintipredict_failure_rate", "legendFormat": "taux", "refId": "A"}]
+    }
+  ]
+}
