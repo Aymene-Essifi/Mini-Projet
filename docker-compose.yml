@@ -8,7 +8,7 @@ services:
       - zookeeper-data:/var/lib/zookeeper/data
       - zookeeper-log:/var/lib/zookeeper/log
     healthcheck:
-      test: ["CMD", "bash", "-ec", "echo ruok | nc -w 2 localhost 2181 | grep imok"]
+      test: ["CMD", "bash", "-ec", "echo srvr | nc -w 2 localhost 2181 | grep -q 'Zookeeper version'"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -120,7 +120,7 @@ services:
     restart: unless-stopped
 
   spark-master:
-    image: apache/spark:3.5.1
+    image: apache/spark:3.5.4
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
     environment:
       SPARK_MASTER_HOST: spark-master
@@ -137,7 +137,7 @@ services:
       retries: 12
 
   spark-worker:
-    image: apache/spark:3.5.1
+    image: apache/spark:3.5.4
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
     depends_on:
       spark-master:
@@ -154,8 +154,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    entrypoint: ["mlflow"]
     command:
-      - mlflow
       - server
       - --host
       - 0.0.0.0
@@ -187,9 +187,11 @@ services:
     environment: &airflow-environment
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
       AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-local-demo-secret-change-before-sharing}
       AIRFLOW_USERNAME: ${AIRFLOW_USERNAME:-admin}
       AIRFLOW_PASSWORD: ${AIRFLOW_PASSWORD:-local-demo-change-this}
@@ -337,7 +339,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    command: ["streamlit", "run", "/opt/project/app/maintpredict/dashboard.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    entrypoint: ["streamlit"]
+    command: ["run", "/opt/project/app/maintpredict/dashboard.py", "--server.address=0.0.0.0", "--server.port=8501"]
     environment:
       DATA_ROOT: /data
       MLFLOW_TRACKING_URI: http://mlflow:5000

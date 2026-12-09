@@ -19,7 +19,7 @@ def create_spark(app_name: str, kafka: bool = False) -> SparkSession:
         .config("spark.driver.bindAddress", "0.0.0.0")
     )
     extra_packages = (
-        ["org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1"] if kafka else None
+        ["org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.4"] if kafka else None
     )
     return configure_spark_with_delta_pip(
         builder, extra_packages=extra_packages
